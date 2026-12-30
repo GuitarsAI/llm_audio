@@ -9,6 +9,7 @@ Instructions for Claude to build the tutorial, one topic at a time.
 - A tutorial and a demo. It presents content. It is not a course, a lesson or a research paper.
 - 32 topics: 5 HTML pages and 27 Colab notebooks, plus `index.html`.
 - Built around `notebook/ask_your_music.ipynb`: an LLM agent that uses MCP tools to search audio beyond metadata such as key or BPM.
+- The demo notebook works with 1 to 30 demo songs (the 10 starter songs are picked first) or the reader's own recordings. It asks for Google Drive access or an upload at the start, and only when the settings need it.
 - Language: English. Readers program in Python and may be new to LLMs, MCP and audio models.
 - Everything in the demo notebook is covered by at least one topic.
 
@@ -127,8 +128,8 @@ H = HTML page in `pages/`. N = notebook in `notebook/`.
 | File | Type | Must cover |
 |---|---|---|
 | `01_system_architecture` | H | search beyond metadata, components, path of a query, runtime. Written, awaiting review |
-| `02_installation_setup` | H | Colab, GPU, two environments, pinned versions, logging, monitoring long commands, setup times |
-| `03_music_collection` | N | demo songs, own recordings, download, file tags, `OVERRIDES`, privacy |
+| `02_installation_setup` | H | Colab, GPU, the settings cell, Google Drive and upload at the start, two environments, pinned versions, logging, monitoring long commands, setup times (waiting for the reader is not counted) |
+| `03_music_collection` | N | demo songs (1 to 30, starter songs first, list order kept), own recordings and upload, Google Drive folders, download, file tags, `OVERRIDES`, privacy |
 
 ### Model Context Protocol
 
@@ -212,7 +213,7 @@ After a topic exists, add `📖 [Read more](FULL_ADDRESS)` to the matching cell.
 | Demo notebook part | Topics |
 |---|---|
 | Title and introduction | index, 01 |
-| Timing; 1. Installation; measured times | 02 |
+| Timing; 1. Setup; measured times | 02 |
 | 2. Collection | 03 |
 | 3. MCP server and audio tools | 04, 05, 07 |
 | Models table; 4. Model download | 08 to 18, 28 |
