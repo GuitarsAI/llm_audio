@@ -23,7 +23,7 @@
 <nav class="breadcrumb"></nav>
 <main><div class="nb-content">
 <div class="nb-cell">
-<p><em>Ask Your Music</em> searches a collection of recordings with queries in natural language. A large language model (LLM) acts as an agent: it selects tools, reads their output and decides the next step. The tools are exposed through the Model Context Protocol (MCP) and run pretrained audio models. This page presents the components and how a query moves between them.</p>
+<p><em>Ask Your Music</em> searches a collection of recordings with queries in natural language. A large language model (LLM) acts as an agent: it selects tools, reads their output and decides the next step. The tools are exposed through the Model Context Protocol (MCP) and run pretrained audio models. The demo can also show song information and cover art from <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a>, a community-edited music database. This page presents the components and how a query moves between them.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="queries">1. Search beyond metadata</h2>
 <p>Queries can refer to sung words, timbre, instrumentation, harmony, rhythm, form or vocal technique, and one query can combine several of these:</p>
@@ -32,21 +32,24 @@
 <li><em>Where does someone sing the word “time”?</em></li>
 <li><em>Find a calm passage with no singing, under 100 BPM.</em></li>
 <li><em>Play the second chorus of Circle K.</em></li>
+<li><em>Who wrote Circle K?</em></li>
 </ul>
-<p>A passage search returns time spans with audio clips, the reason for each match and a confidence label.</p>
+<p>A passage search returns time spans with audio clips, the reason for each match and a confidence label. A question about credits or releases is answered from MusicBrainz instead.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="components">2. System overview</h2>
-<figure class="diagram"><svg viewBox="0 0 800 370" role="img" aria-label="The browser connects to the Gradio application and agent. The application talks to Ollama and, through MCP, to the server. The server uses the audio models, the cache and the audio files."><rect class="box" x="20" y="20" width="200" height="62" rx="8"/><text class="t" x="120.0" y="47">Browser</text><text class="s" x="120.0" y="67">chat, players, humming</text><rect class="box" x="300" y="20" width="220" height="62" rx="8"/><text class="t" x="410.0" y="47">Gradio app and agent</text><text class="s" x="410.0" y="67">notebook environment</text><rect class="box" x="580" y="20" width="200" height="62" rx="8"/><text class="t" x="680.0" y="47">Ollama</text><text class="s" x="680.0" y="67">Qwen3.5-9B</text><rect class="box" x="300" y="160" width="220" height="62" rx="8"/><text class="t" x="410.0" y="187">MCP server</text><text class="s" x="410.0" y="207">audio_env, port 8765</text><rect class="box" x="20" y="290" width="230" height="62" rx="8"/><text class="t" x="135.0" y="317">Audio models</text><text class="s" x="135.0" y="337">run on the GPU when needed</text><rect class="box" x="300" y="290" width="220" height="62" rx="8"/><text class="t" x="410.0" y="317">Cache and index</text><text class="s" x="410.0" y="337">memory and disk</text><rect class="box" x="580" y="290" width="200" height="62" rx="8"/><text class="t" x="680.0" y="317">Audio files</text><text class="s" x="680.0" y="337">the collection</text><line class="wire" x1="220" y1="51" x2="300" y2="51"/><line class="wire" x1="520" y1="51" x2="580" y2="51"/><line class="wire" x1="410" y1="82" x2="410" y2="160"/><line class="wire" x1="330" y1="222" x2="150" y2="290"/><line class="wire" x1="410" y1="222" x2="410" y2="290"/><line class="wire" x1="490" y1="222" x2="680" y2="290"/><text class="s" x="460" y="126">MCP over HTTP</text></svg><figcaption>Components and connections. All lines carry requests and replies.</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 800 370" role="img" aria-label="The browser connects to the Gradio application and agent. The application talks to Ollama and, through MCP, to the server. The server uses the audio models, the cache and the audio files, and reaches MusicBrainz and the Cover Art Archive over the internet."><rect class="box" x="20" y="20" width="200" height="62" rx="8"/><text class="t" x="120.0" y="47">Browser</text><text class="s" x="120.0" y="67">chat, players, humming</text><rect class="box" x="300" y="20" width="220" height="62" rx="8"/><text class="t" x="410.0" y="47">Gradio app and agent</text><text class="s" x="410.0" y="67">notebook environment</text><rect class="box" x="580" y="20" width="200" height="62" rx="8"/><text class="t" x="680.0" y="47">Ollama</text><text class="s" x="680.0" y="67">Qwen3.5-9B</text><rect class="box" x="300" y="160" width="220" height="62" rx="8"/><text class="t" x="410.0" y="187">MCP server</text><text class="s" x="410.0" y="207">audio_env, port 8765</text><rect class="box" x="20" y="290" width="230" height="62" rx="8"/><text class="t" x="135.0" y="317">Audio models</text><text class="s" x="135.0" y="337">run on the GPU when needed</text><rect class="box" x="300" y="290" width="220" height="62" rx="8"/><text class="t" x="410.0" y="317">Cache and index</text><text class="s" x="410.0" y="337">memory and disk</text><rect class="box" x="580" y="290" width="200" height="62" rx="8"/><text class="t" x="680.0" y="317">Audio files</text><text class="s" x="680.0" y="337">the collection</text><rect class="box" x="580" y="160" width="200" height="62" rx="8"/><text class="t" x="680.0" y="187">MusicBrainz</text><text class="s" x="680.0" y="207">and Cover Art Archive</text><line class="wire" x1="520" y1="191" x2="580" y2="191"/><text class="s" x="550" y="181">HTTPS</text><line class="wire" x1="220" y1="51" x2="300" y2="51"/><line class="wire" x1="520" y1="51" x2="580" y2="51"/><line class="wire" x1="410" y1="82" x2="410" y2="160"/><line class="wire" x1="330" y1="222" x2="150" y2="290"/><line class="wire" x1="410" y1="222" x2="410" y2="290"/><line class="wire" x1="490" y1="222" x2="680" y2="290"/><text class="s" x="460" y="126">MCP over HTTP</text></svg><figcaption>Components and connections. All lines carry requests and replies.</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th>Component</th><th>Role</th></tr></thead><tbody>
 <tr><td>Browser</td><td>Opens the public <code>gradio.live</code> link; sends typed or hummed queries and plays the results</td></tr>
 <tr><td>Gradio app and agent</td><td>Holds the conversation, runs the agent loop, acts as MCP client and renders the results</td></tr>
 <tr><td>Ollama</td><td>Serves Qwen3.5-9B (4-bit) on local port 11434</td></tr>
 <tr><td>MCP server</td><td>Publishes and executes the audio tools on local port 8765</td></tr>
 <tr><td>Audio models</td><td>Turn audio into words, embeddings, tags, stems, chords, beats, pitch and song parts</td></tr>
-<tr><td>Cache and index</td><td>Keep the analyses of each song so they are not computed twice</td></tr>
+<tr><td>Cache and index</td><td>Keep the analyses of each song so they are not computed twice, and the saved MusicBrainz answers</td></tr>
+<tr><td>MusicBrainz and Cover Art Archive</td><td>Outside services for credits, releases, genres, links and cover art</td></tr>
 </tbody></table></div>
 <div class="info-box"><p><strong>The LLM never receives audio.</strong> Its input is text: the query, the tool descriptions and the tool results.</p></div>
-<p>There are two Python environments because the audio models need an older release of <code>transformers</code>. The application and the server are separate processes that communicate only through MCP.</p>
+<div class="info-box"><p><strong>What is sent out.</strong> When MusicBrainz is on (the default), the title, artist and album of a song are used to search it. The audio is not sent. <code>MUSICBRAINZ = False</code> in the settings switches it off.</p></div>
+<p>There are two Python environments because the audio models need an older release of <code>transformers</code>. The application and the server are separate processes. Tool calls go through MCP; the application reads progress messages from the server log, and audio clips and images are passed as files.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="agent">3. The agent loop</h2>
 <p>The LLM does not run the tools itself. It requests a tool call, and the application executes it on the MCP server. For <em>“Find a passage with piano but no drums”</em>, a request can look like this:</p>
@@ -54,31 +57,31 @@
 <div class="step-box"><div class="step-label">Selection</div><p>The application sends the LLM the query, recent turns and the tool definitions. The LLM chooses a tool and its arguments.</p></div>
 <div class="step-box"><div class="step-label">Execution</div><p>The application, as MCP client, calls the tool on the server.</p></div>
 <div class="step-box"><div class="step-label">Next step</div><p>The result returns to the LLM as text. It calls another tool or answers, within 5 steps.</p></div>
-<div class="step-box"><div class="step-label">Answer</div><p>The interface shows time spans, clips and tables taken directly from the tool output.</p></div>
-<p>Some safeguards are enforced in code: a failed call is not repeated, an answer without a tool call carries a warning, and if every match is Low the reply is replaced by a statement of uncertainty. Query by humming, similarity search and smart playback call their tools directly, without the LLM.</p>
+<div class="step-box"><div class="step-label">Answer</div><p>The interface shows time spans, clips, tables and song information taken directly from the tool output.</p></div>
+<p>Some safeguards are enforced in code: a failed call is not repeated, the loop stops after 5 steps, an answer without a tool call carries a warning, and every answer of the model ends with its confidence label. Query by humming, similarity search and smart playback call their tools directly, without the LLM.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="server">4. Inside the MCP server</h2>
 <p>Each tool is a Python function marked <code>@tool</code>. Its name, input schema and docstring are what the LLM reads when choosing.</p>
-
 <p>Models wait in main memory and move to the GPU for inference, and GPU tools run one at a time. SongFormer runs in a separate process, which releases its memory and isolates failures. A watchdog restarts the server if it dies, stops answering, loses a job or shows no activity.</p>
+<p>MusicBrainz requests pass through one gate, shared by the server and the indexer, which leaves at least 1.1 seconds between requests (the service <a href="https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting" target="_blank" rel="noopener">limits the rate</a>). A busy answer is retried, and each successful answer is saved. <code>music_info</code> uses no audio model, so it does not wait for the GPU tools. If the service cannot be reached, the other tools keep working.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="models">5. Audio and language models</h2>
-<p>The table lists each model and the main tools that depend on it. Some tools combine several. Tempo estimates, key and loudness come from the librosa library.</p>
+<p>The table lists each model and the main tools that depend on it. Some tools combine several. Tempo estimates, key and loudness come from the librosa library. MusicBrainz is a database, not a model.</p>
 <div class="table-wrap"><table><thead><tr><th>Model</th><th>Task</th><th>Main tools</th></tr></thead><tbody>
-<tr><td>Qwen3.5-9B (4-bit), Ollama</td><td>Agent: selects tools and writes the answer</td><td>All 38 agent tools</td></tr>
+<tr><td>Qwen3.5-9B (4-bit), Ollama</td><td>Agent: selects tools and writes the answer</td><td>All 39 agent tools</td></tr>
 <tr><td>Whisper large-v3-turbo (faster-whisper)</td><td>Lyrics transcription</td><td><code>find_word</code> <code>search_lyrics_meaning</code> <code>get_lyrics</code></td></tr>
 <tr><td>paraphrase-multilingual-MiniLM-L12-v2 (CPU)</td><td>Lyrics by meaning</td><td><code>search_lyrics_meaning</code></td></tr>
-<tr><td>MuQ-MuLan, CLAP, CLAP2</td><td>Match text descriptions to audio; rankings are fused</td><td><code>search_sound</code> <code>rank_by_description</code> <code>find_voice</code> <code>find_similar</code></td></tr>
-<tr><td>Audio Spectrogram Transformer (AudioSet)</td><td>Instruments, sound events, vocal styles</td><td><code>find_tagged_sound</code> <code>sounds_in_song</code></td></tr>
+<tr><td>MuQ-MuLan, CLAP, CLAP2</td><td>Match text descriptions to audio; their scores are averaged</td><td><code>search_sound</code> <code>rank_by_description</code> <code>find_voice</code> <code>find_similar</code></td></tr>
+<tr><td>Audio Spectrogram Transformer (AudioSet)</td><td>Instruments, sound events, vocal styles</td><td><code>find_tagged_sound</code> <code>sounds_in_song</code> <code>find_voice</code></td></tr>
 <tr><td>SongFormer</td><td>Song structure</td><td><code>get_sections</code> <code>find_section</code> <code>play_part</code> <code>compare_sections</code> <code>song_map</code> <code>raw_timestamps</code></td></tr>
-<tr><td>HT Demucs</td><td>Source separation</td><td><code>play_stem</code> <code>who_plays_when</code> <code>find_part_changes</code> <code>measure_singing</code></td></tr>
+<tr><td>HT Demucs</td><td>Source separation</td><td><code>play_stem</code> <code>who_plays_when</code> <code>find_part_changes</code> <code>measure_singing</code> <code>find_voice</code></td></tr>
 <tr><td>Beat This!</td><td>Beats and downbeats</td><td><code>get_groove</code> <code>rank_groove</code></td></tr>
 <tr><td>BTC (large vocabulary)</td><td>Chords</td><td><code>get_chords</code> <code>find_progression</code></td></tr>
 <tr><td>torchcrepe (CREPE)</td><td>Sung pitch</td><td><code>measure_singing</code> <code>find_melody</code></td></tr>
 </tbody></table></div>
 </div>
 <div class="nb-cell"><hr><h2 id="tools">6. Agent tools</h2>
-<p>The server defines 47 tools. The agent is offered 38 of them, grouped here by purpose.</p>
+<p>The server defines 48 tools. The agent is offered 39 of them, grouped here by purpose.</p>
 <h3>Play and browse (5)</h3>
 <div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>play_song</code></td><td>Play a whole song.</td></tr>
@@ -100,7 +103,7 @@
 <tr><td><code>play_part</code></td><td>Play one particular section by number: 'the second chorus', 'the last verse' (occurrence -1).</td></tr>
 <tr><td><code>find_after</code></td><td>Time relations inside one song: what comes AFTER a section. anchor: section name such as 'chorus', or 'start'. occurrence: which one (2 = second). target: a section name, 'drums', 'bass', 'vocals' (first entrance), or a sound description such as 'guitar solo'.</td></tr>
 <tr><td><code>compare_sections</code></td><td>Compare one section type across all songs: 'most energetic chorus', 'quietest verse', 'longest intro'. measure: 'energy' or 'length'. order: 'highest' or 'lowest'.</td></tr>
-<tr><td><code>song_map</code></td><td>Smart playback of one song, only when asked for it (or for its structure, parts, map or timeline).</td></tr>
+<tr><td><code>song_map</code></td><td>Smart playback of one song, only when asked for it (or for its structure, parts, map or timeline). Also shows its MusicBrainz information and cover.</td></tr>
 <tr><td><code>raw_timestamps</code></td><td>The model's original, unmerged section times of one song, as a JSON file to download.</td></tr>
 </tbody></table></div>
 <h3>Sound and mood (7)</h3>
@@ -141,6 +144,10 @@
 <tr><td><code>song_overview</code></td><td>Summary of one song: length, artist, genre, language, tempo, key, parts with times, instruments.</td></tr>
 <tr><td><code>whats_at</code></td><td>What happens at a given time of one song ('what is at 2:15?'): song part, chord, sung words, who is playing.</td></tr>
 </tbody></table></div>
+<h3>Song information (1)</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>music_info</code></td><td>MusicBrainz information about one song: credits, album, release date, label, track list, cover art, genres, tags, links and artist details.</td></tr>
+</tbody></table></div>
 <h3>Hidden from the agent (9)</h3>
 <div class="table-wrap"><table><thead><tr><th>Server tool</th><th>Why the LLM does not see it</th></tr></thead><tbody>
 <tr><td><code>find_melody</code></td><td>Needs a recording; the application calls it for query by humming</td></tr>
@@ -153,19 +160,22 @@
 <p>The demo works with or without an index. An <strong>index</strong> is a stored analysis of every song.</p>
 <div class="table-wrap"><table><thead><tr><th></th><th>On demand (default)</th><th>Indexed (<code>BUILD_INDEX = True</code>)</th></tr></thead><tbody>
 <tr><td>Analysis</td><td>When a query first needs it</td><td>All songs, before the chat starts</td></tr>
+<tr><td>MusicBrainz</td><td>Fetched when first asked for, or when smart playback opens</td><td>Fetched for every song during indexing</td></tr>
 <tr><td>Setup</td><td>Shorter</td><td>Longer, about 4 min per song</td></tr>
 <tr><td>First queries</td><td>Slower, especially across the whole collection</td><td>Faster</td></tr>
 </tbody></table></div>
 <p>In both modes, saved analyses are reused. Asking about a song again does not repeat the work already stored.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="results">8. Results and confidence</h2>
-<p>A passage search returns the song, time span, clip, reason and a confidence label. Sound search ranks overlapping 8-second windows with three models and merges the rankings.</p>
-<div class="table-wrap"><table><thead><tr><th>Label</th><th>Meaning in sound search</th></tr></thead><tbody>
-<tr><td>High</td><td>All models that answered, at least two, rank the window near the top</td></tr>
-<tr><td>Medium</td><td>Two of three do</td></tr>
-<tr><td>Low</td><td>Any other case</td></tr>
+<p>A passage search returns the song, time span, clip, reason and a confidence label. The score is the confidence, results are sorted by it, and the label only displays it.</p>
+<div class="table-wrap"><table><thead><tr><th>Label</th><th>Score</th></tr></thead><tbody>
+<tr><td>High</td><td>0.7 or more</td></tr>
+<tr><td>Medium</td><td>From 0.4 to below 0.7</td></tr>
+<tr><td>Low</td><td>Below 0.4</td></tr>
+<tr><td>No probability</td><td>No score, for example a measurement or a file detail</td></tr>
 </tbody></table></div>
-<p>Other tools derive their labels differently. All labels are heuristics, not calibrated probabilities.</p>
+<p>Sound search scores overlapping 8-second windows with three models. Each similarity is compared with a fixed list of other descriptions, and the models’ scores are averaged, lowered a little when they disagree. When the tagger knows the sound, it is added. Other tools build their scores from other signals.</p>
+<p>The labels are not calibrated probabilities. MusicBrainz information has no probability: it can be incomplete or wrong, and it never changes a score or a search result.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="runtime">9. Runtime environment</h2>
 <p>The demo runs in Google Colab on a T4 GPU, with 1 to 30 demo songs or your own recordings. If your settings need Google Drive or an upload, Colab asks for it at the start, before the installation. Setup times measured on a T4 GPU, which vary between sessions:</p>
@@ -174,7 +184,7 @@
 <tr><td>With index</td><td>about 1 hour</td><td>about 2 h 20 min</td></tr>
 </tbody></table></div>
 <p>Other numbers of demo songs have not been timed.</p>
-<p class="pill-row"><a class="pill-link" href="https://colab.research.google.com/github/GuitarsAI/llm_audio/blob/main/notebook/ask_your_music.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a class="pill-link" href="https://github.com/GuitarsAI/llm_audio" target="_blank" rel="noopener">GitHub repository</a><a class="pill-link" href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener">MCP specification</a><a class="pill-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: reason-and-act agents</a></p>
+<p class="pill-row"><a class="pill-link" href="https://colab.research.google.com/github/GuitarsAI/llm_audio/blob/main/notebook/ask_your_music.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a class="pill-link" href="https://github.com/GuitarsAI/llm_audio" target="_blank" rel="noopener">GitHub repository</a><a class="pill-link" href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener">MCP specification</a><a class="pill-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: reason-and-act agents</a><a class="pill-link" href="https://musicbrainz.org/doc/MusicBrainz_API" target="_blank" rel="noopener">MusicBrainz API</a></p>
 </div>
 <nav class="chapter-nav"></nav>
 </div></main>
