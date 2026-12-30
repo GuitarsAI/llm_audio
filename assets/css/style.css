@@ -148,3 +148,12 @@ footer a:hover { text-decoration: underline; }
 .step-box p { margin: 4px 0 0; }
 footer { text-align: center; }
 footer .author-line { justify-content: center; }
+.diagram { overflow-x: auto; margin: 16px 0 20px; }
+.diagram svg { width: 100%; min-width: 620px; height: auto; }
+.diagram .box { fill: var(--surface); stroke: var(--accent); }
+.diagram .wire { stroke: var(--muted); stroke-width: 1.5; }
+.diagram text { text-anchor: middle; font-family: var(--sans); }
+.diagram .t { fill: #f0f2f7; font-size: 16px; }
+.diagram .s { fill: var(--muted); font-size: 13px; }
+.diagram figcaption { font-size: 13px; color: var(--muted); }
+footer .author-line { flex-wrap: wrap; margin: 8px 0; }

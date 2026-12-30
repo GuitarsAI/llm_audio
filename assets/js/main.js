@@ -1,8 +1,41 @@
-// The only list of pages. Set ready: true when a page has been written.
-const PAGES = [
-  { file: "01_system_architecture.html", title: "System Architecture", ready: true },
-  { file: "02_mcp.html", title: "Model Context Protocol", ready: false }
+// The only list of pages.
+const TITLES = [
+  "System Architecture",
+  "Installation and Setup",
+  "Music Collection",
+  "Model Context Protocol",
+  "MCP Server",
+  "MCP Client",
+  "Audio Basics",
+  "Whisper",
+  "MuQ-MuLan",
+  "CLAP",
+  "CLAP2",
+  "AudioSet Tagger",
+  "SongFormer",
+  "HT Demucs",
+  "Beat This!",
+  "BTC Chords",
+  "torchcrepe",
+  "MiniLM",
+  "Indexing",
+  "Tools: Play and Browse",
+  "Tools: Lyrics",
+  "Tools: Structure",
+  "Tools: Sound and Mood",
+  "Tools: Instruments and Stems",
+  "Tools: Voice",
+  "Tools: Rhythm and Harmony",
+  "Tools: Song Overview",
+  "Ollama and Qwen",
+  "Agent",
+  "Gradio Interface",
+  "Troubleshooting and Limitations",
+  "References, Licences and Credits"
 ];
+// Add a topic number and its file here once the page has been written.
+const WRITTEN = { 1: "01_system_architecture.html" };
+const PAGES = TITLES.map((title, i) => ({ title, file: WRITTEN[i + 1], ready: i + 1 in WRITTEN }));
 
 const current = document.body.dataset.page;
 const index = PAGES.findIndex(p => p.file === current);
