@@ -47,6 +47,10 @@ BUILD_INDEX = False          # False: skip indexing, songs are analyzed when fir
 LYRICS_FROM_VOCALS = False   # True: transcribe the separated voice (slower; may or may not hear words better)
 USE_DRIVE = False            # True keeps your index in Google Drive between sessions
 
+MUSICBRAINZ = True           # True: song information and cover art from musicbrainz.org (song title, artist and album are sent)
+MUSICBRAINZ_APP = "The Sound Travels"                                  # MusicBrainz asks who is calling...
+MUSICBRAINZ_CONTACT = "https://guitarsai.github.io/llm_audio/"         # ...and how to reach them (web page or e-mail)
+
 VERBOSE = True               # True: our DEBUG messages too. False: INFO and above
 LOG_HTTP = False             # True: also show every HTTP request and MCP session message (restart the server after changing)
 
@@ -56,13 +60,17 @@ assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must
 <tr><td><code>SOURCE</code></td><td><code>"demo"</code></td><td><code>"demo"</code> uses the demo songs, <code>"own"</code> uses your recordings</td></tr>
 <tr><td><code>DEMO_SONGS</code></td><td><code>10</code></td><td>Number of demo songs, from 1 to 30. The 10 starter songs are picked first. With 1 song there is nothing to compare</td></tr>
 <tr><td><code>OWN_FOLDER</code></td><td><code>"/content/my_music"</code></td><td>Folder with your recordings, local or in Google Drive</td></tr>
-<tr><td><code>OVERRIDES</code></td><td><code>{}</code></td><td>Corrections of a song's artist, genre or language. Tag values are passed to the LLM, so an incorrect tag can bias tool selection</td></tr>
+<tr><td><code>OVERRIDES</code></td><td><code>{}</code></td><td>Corrections of a song's artist, genre, language or album. Tag values are passed to the LLM, so an incorrect tag can bias tool selection</td></tr>
 <tr><td><code>BUILD_INDEX</code></td><td><code>False</code></td><td>Analyze all songs in advance (section 5)</td></tr>
 <tr><td><code>LYRICS_FROM_VOCALS</code></td><td><code>False</code></td><td>Transcribe the separated vocals instead of the mix. This is slower, and it does not necessarily improve the transcription</td></tr>
 <tr><td><code>USE_DRIVE</code></td><td><code>False</code></td><td>Keep the index in Google Drive between sessions</td></tr>
+<tr><td><code>MUSICBRAINZ</code></td><td><code>True</code></td><td>Get song information from MusicBrainz and cover art from the Cover Art Archive. The title, artist and album of a song are used; the audio is not sent. No account or key is needed</td></tr>
+<tr><td><code>MUSICBRAINZ_APP</code></td><td><code>"The Sound Travels"</code></td><td>Name sent with each request, so that MusicBrainz knows who is calling</td></tr>
+<tr><td><code>MUSICBRAINZ_CONTACT</code></td><td><code>"https://guitarsai.github.io/llm_audio/"</code></td><td>Web page or e-mail address sent with the name. Change both if you share a modified copy. If either is empty, MusicBrainz stays off</td></tr>
 <tr><td><code>VERBOSE</code></td><td><code>True</code></td><td>Show the demo's debug messages</td></tr>
 <tr><td><code>LOG_HTTP</code></td><td><code>False</code></td><td>Also show every HTTP request and MCP session message (restart the server after changing)</td></tr>
 </tbody></table></div>
+<p>Set the MusicBrainz values before running the notebook: the server reads them when it starts.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="drive">3. Google Drive and uploads</h2>
 <p>This step comes before the installation and acts only if the settings need it.</p>
@@ -71,7 +79,7 @@ assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must
 <tr><td><code>SOURCE = "own"</code> with an empty folder outside Drive</td><td>Your recordings, chosen in an upload window.</td></tr>
 <tr><td>Defaults</td><td>Nothing.</td></tr>
 </tbody></table></div>
-<p>Accepted audio files: <code>.mp3</code> <code>.wav</code> <code>.flac</code> <code>.m4a</code> <code>.ogg</code> <code>.opus</code> <code>.aac</code> <code>.wma</code> <code>.aif</code> <code>.aiff</code>. With <code>USE_DRIVE = True</code>, the index is kept in <code>MyDrive/ask_your_music_index</code>.</p>
+<p>Accepted audio files: <code>.mp3</code> <code>.wav</code> <code>.flac</code> <code>.m4a</code> <code>.ogg</code> <code>.opus</code> <code>.aac</code> <code>.wma</code> <code>.aif</code> <code>.aiff</code>. With <code>USE_DRIVE = True</code>, the index is kept in <code>MyDrive/ask_your_music_index</code>. Saved MusicBrainz answers are kept in its <code>musicbrainz</code> folder.</p>
 <div class="info-box"><p>If the step stops, fix the cause, run the cell again, then run the cells below it.</p></div>
 </div>
 <div class="nb-cell"><hr><h2 id="environments">4. Two Python environments</h2>
@@ -80,7 +88,7 @@ assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must
 <tr><td>Notebook</td><td>Agent, MCP client and Gradio interface</td></tr>
 <tr><td><code>/content/audio_env</code></td><td>MCP server and audio models</td></tr>
 </tbody></table></div>
-<p>The two processes communicate only through the Model Context Protocol (MCP).</p>
+<p>The two are separate processes. Tool calls go through the Model Context Protocol (MCP); the application reads progress messages from the server log, and audio clips and images are passed as files.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="installation">5. Installation</h2>
 <p>One cell installs Ollama (which serves the LLM), the notebook packages, the audio environment and the source code of the BTC chord model.</p>
@@ -137,6 +145,7 @@ log_nb.info("Installed.")</code></pre>
 <tr><td>Index construction (section 5, optional)</td><td>about 4 min per song</td></tr>
 </tbody></table></div>
 <p>For your own recordings: about 20 min, plus about 4 min per song of 3 to 4 minutes if the index is built. The notebook shows the times of your session before the chat interface.</p>
+<p>With MusicBrainz on, building the index also fetches the information and cover of each song. The times above were measured without this step.</p>
 </div>
 <div class="nb-cell"><p class="pill-row"><a class="pill-link" href="https://colab.research.google.com/github/GuitarsAI/llm_audio/blob/main/notebook/ask_your_music.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a></p></div>
 <nav class="chapter-nav"></nav>
