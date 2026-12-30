@@ -34,7 +34,7 @@ const TITLES = [
   "References, Licences and Credits"
 ];
 // Add a topic number and its file here once the page has been written.
-const WRITTEN = { 1: "01_system_architecture.html" };
+const WRITTEN = { 1: "01_system_architecture.html", 2: "02_installation_setup.html" };
 const PAGES = TITLES.map((title, i) => ({ title, file: WRITTEN[i + 1], ready: i + 1 in WRITTEN }));
 
 const current = document.body.dataset.page;

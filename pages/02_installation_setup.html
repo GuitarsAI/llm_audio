@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation and Setup | Ask Your Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="02_installation_setup.html">
+<header><div class="header-inner">
+<div class="header-logo"><img src="../assets/img/ask-your-music-logo.png" alt="Ask Your Music: search beyond the song"></div>
+<div class="header-info">
+<h1>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</h1>
+<h2>Installation and Setup</h2>
+<div class="author-line"><span class="author-name">Renato Fera P.</span><a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="author-line"><span class="author-name">The Sound Travels</span><a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">YouTube</a><a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">LinkedIn</a></div>
+</div>
+<a class="header-logo right" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener"><img src="../assets/img/the-sound-travels-logo.png" alt="The Sound Travels on YouTube"></a>
+</div></header>
+<nav class="breadcrumb"></nav>
+<main><div class="nb-content">
+<div class="nb-cell">
+<p>The demo notebook runs in Google Colab. Its first section checks the GPU (graphics processing unit), reads the settings, asks for any access or files it needs, and installs the software. This page follows that section.</p>
+</div>
+<div class="nb-cell"><hr><h2 id="colab">1. Colab and GPU</h2>
+<div class="step-box"><div class="step-label">Runtime</div><p>Select <code>Runtime → Change runtime type → T4 GPU</code>.</p></div>
+<div class="step-box"><div class="step-label">Settings</div><p>Change the settings cell if needed. The defaults use 10 demo songs.</p></div>
+<div class="step-box"><div class="step-label">Run</div><p>Select <code>Runtime → Run all</code>.</p></div>
+<p>The first setup cell stops at once if there is no GPU:</p>
+<pre><code>assert subprocess.run("nvidia-smi", capture_output=True).returncode == 0, "No GPU: Runtime &gt; Change runtime type &gt; T4 GPU"</code></pre>
+</div>
+<div class="nb-cell"><hr><h2 id="settings">2. Settings</h2>
+<p>All the choices for the collection and the index are in one cell:</p>
+<pre><code>SOURCE = "demo"                    # "demo" = the demo songs   |   "own" = your own music
+DEMO_SONGS = 10                    # with "demo": any number from 1 to 30
+OWN_FOLDER = "/content/my_music"   # with "own": the folder with your audio files (or a folder in Google Drive)
+
+# What the agent knows about each song is READ from the file tags (and, for the demo songs, the Internet Archive record).
+# Nothing is guessed: a missing value is "unknown". To correct one, add it here, for example
+# OVERRIDES = {"My song": {"genre": "MPB"}}   (it is then shown as "corrected in OVERRIDES")
+OVERRIDES = {}
+
+BUILD_INDEX = False          # False: skip indexing, songs are analyzed when first asked about
+LYRICS_FROM_VOCALS = False   # True: transcribe the separated voice (slower; may or may not hear words better)
+USE_DRIVE = False            # True keeps your index in Google Drive between sessions
+
+VERBOSE = True               # True: our DEBUG messages too. False: INFO and above
+LOG_HTTP = False             # True: also show every HTTP request and MCP session message (restart the server after changing)
+
+assert SOURCE in ("demo", "own"), 'SOURCE must be "demo" or "own"'
+assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must be a whole number from 1 to 30"</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>SOURCE</code></td><td><code>"demo"</code></td><td><code>"demo"</code> uses the demo songs, <code>"own"</code> uses your recordings</td></tr>
+<tr><td><code>DEMO_SONGS</code></td><td><code>10</code></td><td>Number of demo songs, from 1 to 30. The 10 starter songs are picked first. With 1 song there is nothing to compare</td></tr>
+<tr><td><code>OWN_FOLDER</code></td><td><code>"/content/my_music"</code></td><td>Folder with your recordings, local or in Google Drive</td></tr>
+<tr><td><code>OVERRIDES</code></td><td><code>{}</code></td><td>Corrections of a song's artist, genre or language. Tag values are passed to the LLM, so an incorrect tag can bias tool selection</td></tr>
+<tr><td><code>BUILD_INDEX</code></td><td><code>False</code></td><td>Analyze all songs in advance (section 5)</td></tr>
+<tr><td><code>LYRICS_FROM_VOCALS</code></td><td><code>False</code></td><td>Transcribe the separated vocals instead of the mix. This is slower, and it does not necessarily improve the transcription</td></tr>
+<tr><td><code>USE_DRIVE</code></td><td><code>False</code></td><td>Keep the index in Google Drive between sessions</td></tr>
+<tr><td><code>VERBOSE</code></td><td><code>True</code></td><td>Show the demo's debug messages</td></tr>
+<tr><td><code>LOG_HTTP</code></td><td><code>False</code></td><td>Also show every HTTP request and MCP session message (restart the server after changing)</td></tr>
+</tbody></table></div>
+</div>
+<div class="nb-cell"><hr><h2 id="drive">3. Google Drive and uploads</h2>
+<p>This step comes before the installation and acts only if the settings need it.</p>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>What Colab asks for</th></tr></thead><tbody>
+<tr><td><code>USE_DRIVE = True</code>, or <code>OWN_FOLDER</code> in Drive</td><td>Access to Google Drive. The cell waits up to 10 minutes and stops if Drive is not connected.</td></tr>
+<tr><td><code>SOURCE = "own"</code> with an empty folder outside Drive</td><td>Your recordings, chosen in an upload window.</td></tr>
+<tr><td>Defaults</td><td>Nothing.</td></tr>
+</tbody></table></div>
+<p>Accepted audio files: <code>.mp3</code> <code>.wav</code> <code>.flac</code> <code>.m4a</code> <code>.ogg</code> <code>.opus</code> <code>.aac</code> <code>.wma</code> <code>.aif</code> <code>.aiff</code>. With <code>USE_DRIVE = True</code>, the index is kept in <code>MyDrive/ask_your_music_index</code>.</p>
+<div class="info-box"><p>If the step stops, fix the cause, run the cell again, then run the cells below it.</p></div>
+</div>
+<div class="nb-cell"><hr><h2 id="environments">4. Two Python environments</h2>
+<p>The audio models need an older release of <code>transformers</code>, a library that loads pretrained models. They therefore have their own environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Environment</th><th>Runs</th></tr></thead><tbody>
+<tr><td>Notebook</td><td>Agent, MCP client and Gradio interface</td></tr>
+<tr><td><code>/content/audio_env</code></td><td>MCP server and audio models</td></tr>
+</tbody></table></div>
+<p>The two processes communicate only through the Model Context Protocol (MCP).</p>
+</div>
+<div class="nb-cell"><hr><h2 id="installation">5. Installation</h2>
+<p>One cell installs Ollama (which serves the LLM), the notebook packages, the audio environment and the source code of the BTC chord model.</p>
+<pre><code># Ollama runs the LLM
+sh("apt-get update &amp;&amp; apt-get install -y zstd pciutils", "System packages")
+sh("curl -fsSL https://ollama.com/install.sh | sh", "Installing Ollama")
+# Notebook side: Ollama client, MCP client, chat window
+sh(f'{sys.executable} -m pip install -v ollama "mcp&gt;=1.12,&lt;2" virtualenv "gradio&gt;=6,&lt;7"', "Notebook packages")
+
+# Server side: its own environment, because the audio models need an older transformers
+sh("python -m virtualenv --system-site-packages /content/audio_env", "Creating the audio environment")
+PIP = "/content/audio_env/bin/python -m pip install -v"
+sh(f'{PIP} "transformers==4.51.3" "huggingface_hub&lt;1.0" "mcp&gt;=1.12,&lt;2" faster-whisper==1.2.1 "av&lt;19" muq '
+   'x-transformers ema-pytorch omegaconf einops easydict loguru nnAudio msaf demucs==4.1.0 soundfile librosa scikit-learn '
+   'open_clip_torch==4.3.0 beat-this==1.1.0 torchcrepe==0.0.24 mir_eval pyyaml', "Audio packages")
+sh(f'{PIP} nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"', "GPU libraries (large)")
+sh("test -d /content/BTC-ISMIR19 || git clone https://github.com/jayg996/BTC-ISMIR19 /content/BTC-ISMIR19", "BTC chord model")
+sh("git -C /content/BTC-ISMIR19 checkout -q 2682317be668032e6e4b269ded36adaa2ad57df0", "Pinning its version")
+log_nb.info("Installed.")</code></pre>
+<h3>Versions</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Version</th></tr></thead><tbody>
+<tr><td>Pinned packages</td><td><code>transformers</code> 4.51.3, <code>faster-whisper</code> 1.2.1, <code>demucs</code> 4.1.0, <code>open_clip_torch</code> 4.3.0, <code>beat-this</code> 1.1.0, <code>torchcrepe</code> 0.0.24</td></tr>
+<tr><td>Pinned code</td><td>BTC commit <code>2682317b</code>; SongFormer revision <code>e31009ea</code></td></tr>
+<tr><td>Version ranges</td><td><code>mcp &gt;=1.12,&lt;2</code>, <code>gradio &gt;=6,&lt;7</code></td></tr>
+<tr><td>Not pinned</td><td>Ollama, the <code>qwen3.5:9b</code> tag, <code>muq</code>, <code>librosa</code>, the other packages and Hugging Face weights</td></tr>
+</tbody></table></div>
+<p>Some components are not pinned, so results may change between dates.</p>
+</div>
+<div class="nb-cell"><hr><h2 id="logging">6. Logging</h2>
+<p>The notebook, the server and the indexers (the programs that analyze songs in advance) share one log format: time, level, source and message.</p>
+<pre><code>format="%(asctime)s %(levelname)-7s %(name)s: %(message)s", datefmt="%H:%M:%S"</code></pre>
+<p><code>VERBOSE = True</code> adds the demo's debug messages. <code>LOG_HTTP = True</code> also shows every HTTP request and MCP session message.</p>
+</div>
+<div class="nb-cell"><hr><h2 id="monitoring">7. Long commands</h2>
+<p>Long commands show their output as it arrives. After about 15 seconds of silence, a report helps to tell a slow step from a stalled one. It contains:</p>
+<ul>
+<li>the elapsed time and the last line of output;</li>
+<li>the running command;</li>
+<li>the data downloaded and the change in disk use;</li>
+<li>the GPU memory used and its load.</li>
+</ul>
+</div>
+<div class="nb-cell"><hr><h2 id="times">8. Setup times</h2>
+<p>Measured on a Colab T4 GPU. Times vary between sessions, and waiting for you (Drive access or upload) is not counted.</p>
+<div class="table-wrap"><table><thead><tr><th>Setup</th><th>10 demo songs</th><th>30 demo songs</th></tr></thead><tbody>
+<tr><td>Without index (default)</td><td>about 20 min</td><td>about 20 min, plus download time</td></tr>
+<tr><td>With index</td><td>about 1 hour</td><td>about 2 h 20 min</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Time</th></tr></thead><tbody>
+<tr><td>Installation (in section 1)</td><td>about 3 min</td></tr>
+<tr><td>Download of the demo songs (section 2)</td><td>about 3 min for 10 songs</td></tr>
+<tr><td>Download and test of the audio models (section 4)</td><td>about 8 min</td></tr>
+<tr><td>Server and LLM start (sections 6 to 8)</td><td>about 5 min</td></tr>
+<tr><td>Index construction (section 5, optional)</td><td>about 4 min per song</td></tr>
+</tbody></table></div>
+<p>For your own recordings: about 20 min, plus about 4 min per song of 3 to 4 minutes if the index is built. The notebook shows the times of your session before the chat interface.</p>
+</div>
+<div class="nb-cell"><p class="pill-row"><a class="pill-link" href="https://colab.research.google.com/github/GuitarsAI/llm_audio/blob/main/notebook/ask_your_music.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a></p></div>
+<nav class="chapter-nav"></nav>
+</div></main>
+<footer>
+<p><strong>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</strong></p>
+<div class="author-line"><span class="author-name">Renato Fera P.</span><a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a><span>-</span><span class="author-name">The Sound Travels</span><a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">YouTube</a><a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">LinkedIn</a></div>
+<p>Repository: <a href="https://github.com/GuitarsAI/llm_audio" target="_blank" rel="noopener">https://github.com/GuitarsAI/llm_audio</a></p>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
