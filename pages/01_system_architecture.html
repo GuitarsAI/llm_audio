@@ -15,8 +15,8 @@
 <div class="header-info">
 <h1>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</h1>
 <h2>System Architecture</h2>
-<div class="author-line"><span class="author-name">The Sound Travels</span><a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">YouTube</a><a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">LinkedIn</a></div>
 <div class="author-line"><span class="author-name">Renato Fera P.</span><a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="author-line"><span class="author-name">The Sound Travels</span><a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">YouTube</a><a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">LinkedIn</a></div>
 </div>
 <a class="header-logo right" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener"><img src="../assets/img/the-sound-travels-logo.png" alt="The Sound Travels on YouTube"></a>
 </div></header>
@@ -36,7 +36,7 @@
 <p>A passage search returns time spans with audio clips, the reason for each match and a confidence label.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="components">2. Components</h2>
-<div class="signal-chain"><span class="node">Chat interface</span><span class="arrow">→</span><span class="node">Agent and MCP client</span><span class="arrow">→</span><span class="node">MCP server</span><span class="arrow">→</span><span class="node">Audio tools</span><span class="arrow">→</span><span class="node">Audio models</span></div><p>The application sits between the LLM and the MCP server. The LLM communicates with neither the server nor the audio files.</p>
+<div class="signal-chain"><span class="node">Chat interface</span><span class="arrow">→</span><span class="node">Agent and MCP client</span><span class="arrow">→</span><span class="node">MCP server</span><span class="arrow">→</span><span class="node">Audio tools</span><span class="arrow">→</span><span class="node">Audio models</span></div><p>The application sits between the LLM and the MCP server. The LLM does not run the tools itself. It requests a tool call, and the application executes it on the MCP server.</p>
 <div class="table-wrap"><table><thead><tr><th>Component</th><th>Role</th></tr></thead><tbody>
 <tr><td>Chat interface</td><td>A Gradio app for typed or hummed queries, with players and results</td></tr>
 <tr><td>LLM</td><td>Qwen3.5-9B (4-bit), served by Ollama; selects a tool and its arguments</td></tr>
@@ -67,8 +67,10 @@
 <nav class="chapter-nav"></nav>
 </div></main>
 <footer>
-<p><strong>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</strong><br>The Sound Travels</p>
-<p>Page maintained by <strong>Renato Fera P.</strong> · <a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a> <a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">The Sound Travels on YouTube</a> <a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">The Sound Travels on LinkedIn</a><br>Repository: {{REPO_URL}}</p>
+<p><strong>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</strong></p>
+<div class="author-line"><span class="author-name">Renato Fera P.</span><a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="author-line"><span class="author-name">The Sound Travels</span><a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">YouTube</a><a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">LinkedIn</a></div>
+<p>Repository: {{REPO_URL}}</p>
 </footer>
 <script src="../assets/js/main.js"></script>
 </body>

@@ -146,3 +146,5 @@ footer a:hover { text-decoration: underline; }
 .step-box { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 12px 18px; margin: 10px 0; }
 .step-label { font-family: var(--mono); font-size: 12px; color: var(--accent2); }
 .step-box p { margin: 4px 0 0; }
+footer { text-align: center; }
+footer .author-line { justify-content: center; }
