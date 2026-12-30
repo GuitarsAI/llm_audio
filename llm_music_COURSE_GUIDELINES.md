@@ -7,8 +7,8 @@ Instructions for Claude to build the tutorial, one topic at a time.
 
 - A **The Sound Travels** tutorial by Renato Fera P.
 - A tutorial and a demo. It presents content. It is not a course, a lesson or a research paper.
-- 32 topics: 5 HTML pages and 27 Colab notebooks, plus `index.html`.
-- Built around `notebook/ask_your_music.ipynb`: an LLM agent that uses MCP tools to search audio beyond metadata such as key or BPM.
+- 33 topics: 5 HTML pages and 28 Colab notebooks, plus `index.html`.
+- Built around `notebook/ask_your_music.ipynb`: an LLM agent that uses MCP tools to search audio beyond metadata such as key or BPM. It can also show song information and cover art from MusicBrainz.
 - The demo notebook works with 1 to 30 demo songs (the 10 starter songs are picked first) or the reader's own recordings. It asks for Google Drive access or an upload at the start, and only when the settings need it.
 - Language: English. Readers program in Python and may be new to LLMs, MCP and audio models.
 - Everything in the demo notebook is covered by at least one topic.
@@ -42,7 +42,8 @@ Links:
 - Renato LinkedIn: https://www.linkedin.com/in/renato-profeta/
 - The Sound Travels YouTube: https://www.youtube.com/@the-sound-travels
 - The Sound Travels LinkedIn: https://www.linkedin.com/company/the-sound-travels/
-- `{{REPO_URL}}` and `{{PAGES_URL}}`: supplied later by the author.
+- Repository (`{{REPO_URL}}`): https://github.com/GuitarsAI/llm_audio
+- Pages (`{{PAGES_URL}}`): https://guitarsai.github.io/llm_audio/
 
 **Header:** left logo; full title; page title; "Renato Fera P." with LinkedIn badge; below it "The Sound Travels" with YouTube and LinkedIn badges; right logo. Both logos sit on white boxes.
 
@@ -69,6 +70,7 @@ mcp-audio-tutorial/
     ├── audio_server.py
     ├── demo_logging.py
     ├── demo_songs.json
+    ├── index_musicbrainz.py
     ├── index_sections.py
     ├── index_song.py
     └── music/
@@ -111,11 +113,13 @@ Notebooks that need the demo tools download only `code/`, not the pages or asset
 - Notebooks that do not need the demo tools clone nothing.
 - The demo notebook stays self-contained. A script generates `code/` from it, so both copies match.
 - Once the tutorial is published, notebooks clone a fixed version tag.
+- Notebooks that call `music_info` or `song_map` set `MUSICBRAINZ`, `MUSICBRAINZ_APP` ("The Sound Travels") and `MUSICBRAINZ_CONTACT` (the pages address) before the server starts. Without a name and contact, MusicBrainz stays off.
 - Before the first tool notebook, check that the server starts when only some models are installed. Adjust the setup if it does not.
 
 ### Demonstrations
 
 - Tool notebooks call tools through the Model Context Protocol, **without the LLM**, and show the call, the returned data and the audio.
+- MusicBrainz data is edited by volunteers, so outputs can change between runs.
 - The agent notebook adds the LLM.
 - Comparisons use **more than one song**. Default: *Circle K*, *Let It In* and *Swimming in Turpentine*.
 
@@ -127,9 +131,9 @@ H = HTML page in `pages/`. N = notebook in `notebook/`.
 
 | File | Type | Must cover |
 |---|---|---|
-| `01_system_architecture` | H | search beyond metadata, components, path of a query, runtime. Written, awaiting review |
-| `02_installation_setup` | H | Colab, GPU, the settings cell, Google Drive and upload at the start, two environments, pinned versions, logging, monitoring long commands, setup times (waiting for the reader is not counted) |
-| `03_music_collection` | N | demo songs (1 to 30, starter songs first, list order kept), own recordings and upload, Google Drive folders, download, file tags, `OVERRIDES`, privacy |
+| `01_system_architecture` | H | search beyond metadata, components (including the outside services MusicBrainz and Cover Art Archive), path of a query, runtime. Written, awaiting review |
+| `02_installation_setup` | H | Colab, GPU, the settings cell (including the MusicBrainz switch, app name and contact), Google Drive and upload at the start, two environments, pinned versions, logging, monitoring long commands, setup times (waiting for the reader is not counted) |
+| `03_music_collection` | N | demo songs (1 to 30, starter songs first, list order kept), own recordings and upload, Google Drive folders, download, file tags (including album), `OVERRIDES`, privacy (title, artist and album are sent to MusicBrainz when it is on) |
 
 ### Model Context Protocol
 
@@ -162,15 +166,16 @@ Each model notebook shows input, output, how the project calls it, which tools d
 
 | File | Type | Must cover |
 |---|---|---|
-| `19_indexing` | N | several songs, what is saved, file names, rerunning, timing, `build_index`, `set_index`, comparisons with and without the index |
+| `19_indexing` | N | several songs, what is saved, file names, rerunning, timing, `build_index`, `set_index`, comparisons with and without the index, the MusicBrainz step (`index_musicbrainz.py`; its saved answers are not switched off by `set_index`) |
 | `20_tools_play_browse` | N | `play_song`, `play_clip`, `list_songs`*, `list_tracks`*, `collection`, `which_songs`, `more_results` |
 | `21_tools_lyrics` | N | `get_lyrics`, `find_word`, `search_lyrics_meaning` |
-| `22_tools_structure` | N | `get_sections`, `find_section`, `play_part`, `song_map`, `raw_timestamps`, `compare_sections`, `find_after` |
+| `22_tools_structure` | N | `get_sections`, `find_section`, `play_part`, `song_map`, `raw_timestamps`, `compare_sections`, `find_after`; `song_map` also shows the MusicBrainz information and cover (topic 28) |
 | `23_tools_sound_mood` | N | `search_sound`, `rank_by_description`, `find_similar`, `search_combined`, `find_together`, `find_moment` |
 | `24_tools_instruments_stems` | N | `find_solo_instrument`, `find_tagged_sound`, `sounds_in_song`, `find_part_changes`, `who_plays_when`, `play_stem` |
 | `25_tools_voice` | N | `find_voice`, `measure_singing`, `find_melody`* |
 | `26_tools_rhythm_harmony` | N | `get_groove`, `rank_groove`, `find_density`, `get_chords`, `find_progression`, `find_key_changes`, `song_info`*, `find_dynamics` |
 | `27_tools_song_overview` | N | `song_overview`, `whats_at` |
+| `28_tools_musicbrainz` | N | `music_info`; MusicBrainz and Cover Art Archive; matching by title and artist (album and length help choose); release choice (album in the file tags, else the official album with the most editions, without compilations and live albums, else a single, else another release); one request per second through one gate shared by processes; retries; saved answers, with and without the index; cover art of the chosen release only; what the reader sees and what the LLM reads; switching it off; limits and data licences |
 
 `*` = not offered to the LLM. `cancel_job`*, `job_state`* and `clear_cache`* belong to topic 05.
 
@@ -180,16 +185,16 @@ For every tool: what to ask, parameters, return value, models used, confidence a
 
 | File | Type | Must cover |
 |---|---|---|
-| `28_ollama_qwen` | N | Ollama, `qwen3.5:9b`, context length, tool calling |
-| `29_agent` | N | system prompt, choosing and chaining tools, step limit, memory, follow-ups, safeguards, failures |
-| `30_gradio_interface` | H | server start and watchdog, chat window, players, smart playback, buttons, humming, similarity search, stop, restart, log |
+| `29_ollama_qwen` | N | Ollama, `qwen3.5:9b`, context length, tool calling |
+| `30_agent` | N | system prompt, choosing and chaining tools, step limit, memory, follow-ups, safeguards, failures, when to use `music_info` |
+| `31_gradio_interface` | H | server start and watchdog, chat window, players, smart playback, buttons, humming, similarity search, stop, restart, log, MusicBrainz cover, information and JSON download |
 
 ### Reference
 
 | File | Type | Must cover |
 |---|---|---|
-| `31_troubleshooting_limitations` | H | troubleshooting table, "What can go wrong" |
-| `32_references_licences_credits` | H | references, model licences, music credits |
+| `32_troubleshooting_limitations` | H | troubleshooting table, "What can go wrong", including MusicBrainz (no match, wrong version, service busy, missing cover) |
+| `33_references_licences_credits` | H | references, model licences, MusicBrainz data licences (core data CC0; tags, ratings and annotations CC BY-NC-SA), cover art rights, music credits |
 
 ## 9. index.html
 
@@ -204,6 +209,7 @@ For every tool: what to ask, parameters, return value, models used, confidence a
 - Facts about a model or library come from its official page or paper, checked while writing and linked.
 - No invented numbers, timings or screenshots.
 - State what each model or tool gets wrong and what its confidence label means.
+- MusicBrainz facts carry no probability and are attributed to MusicBrainz. They never change a score or a search result. Voices, instruments and mood come only from the audio.
 - State every licence, and say clearly when it is non-commercial.
 
 ## 11. Links from the demo notebook
@@ -216,7 +222,7 @@ After a topic exists, add `📖 [Read more](FULL_ADDRESS)` to the matching cell.
 | Timing; 1. Setup; measured times | 02 |
 | 2. Collection | 03 |
 | 3. MCP server and audio tools | 04, 05, 07 |
-| Models table; 4. Model download | 08 to 18, 28 |
+| Models table; 4. Model download | 08 to 18, 29 |
 | Clips and sections | 20, 22 |
 | Lyrics; lyric meaning; lyrics and voices | 21, 25 |
 | Sound search; model ensemble; audio tagging | 23, 24 |
@@ -224,16 +230,17 @@ After a topic exists, add `📖 [Read more](FULL_ADDRESS)` to the matching cell.
 | Key, tempo and stems; beats; chords | 24, 26 |
 | Mood and similarity | 23 |
 | Singing and humming | 25 |
-| Smart playback | 22, 24 |
+| Song information (MusicBrainz) | 28 |
+| Smart playback | 22, 24, 28 |
 | 5. Index construction; indexing tools | 19 |
 | Collection and song overview | 20, 27 |
-| 6. MCP server start | 05, 30 |
+| 6. MCP server start | 05, 31 |
 | 7. MCP client; message exchange | 04, 06 |
-| 8. Agent LLM | 28 |
-| 9. Agent | 29 |
-| 10. Chat interface | 30 |
-| Troubleshooting; What can go wrong | 31 |
-| References; licences; music credits | 32 |
+| 8. Agent LLM | 29 |
+| 9. Agent | 30 |
+| 10. Chat interface | 31 |
+| Troubleshooting; What can go wrong | 32 |
+| References; licences; music credits | 33 |
 
 ## 12. Checks before handing over
 
