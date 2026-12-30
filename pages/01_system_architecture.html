@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Architecture | Ask Your Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="01_system_architecture.html">
+<header><div class="header-inner">
+<div class="header-logo"><img src="../assets/img/ask-your-music-logo.png" alt="Ask Your Music: search beyond the song"></div>
+<div class="header-info">
+<h1>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</h1>
+<h2>System Architecture</h2>
+<div class="author-line"><span class="author-name">The Sound Travels</span><a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">YouTube</a><a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">LinkedIn</a></div>
+<div class="author-line"><span class="author-name">Renato Fera P.</span><a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a></div>
+</div>
+<a class="header-logo right" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener"><img src="../assets/img/the-sound-travels-logo.png" alt="The Sound Travels on YouTube"></a>
+</div></header>
+<nav class="breadcrumb"></nav>
+<main><div class="nb-content">
+<div class="nb-cell">
+<p><em>Ask Your Music</em> searches a collection of recordings with queries in natural language. A large language model (LLM) acts as an agent: it selects tools, reads their output and decides the next step. The tools are exposed through the Model Context Protocol (MCP) and run pretrained audio models. This page presents the components and how a query moves between them.</p>
+</div>
+<div class="nb-cell"><hr><h2 id="queries">1. Search beyond metadata</h2>
+<p>Queries can refer to sung words, timbre, instrumentation, harmony, rhythm, form or vocal technique, and one query can combine several of these:</p>
+<ul>
+<li><em>Something nostalgic for a rainy day.</em></li>
+<li><em>Where does someone sing the word “time”?</em></li>
+<li><em>Find a calm passage with no singing, under 100 BPM.</em></li>
+<li><em>Play the second chorus of Circle K.</em></li>
+</ul>
+<p>A passage search returns time spans with audio clips, the reason for each match and a confidence label.</p>
+</div>
+<div class="nb-cell"><hr><h2 id="components">2. Components</h2>
+<div class="signal-chain"><span class="node">Chat interface</span><span class="arrow">→</span><span class="node">Agent and MCP client</span><span class="arrow">→</span><span class="node">MCP server</span><span class="arrow">→</span><span class="node">Audio tools</span><span class="arrow">→</span><span class="node">Audio models</span></div><p>The application sits between the LLM and the MCP server. The LLM communicates with neither the server nor the audio files.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Role</th></tr></thead><tbody>
+<tr><td>Chat interface</td><td>A Gradio app for typed or hummed queries, with players and results</td></tr>
+<tr><td>LLM</td><td>Qwen3.5-9B (4-bit), served by Ollama; selects a tool and its arguments</td></tr>
+<tr><td>MCP client</td><td>Part of the application; lists the tools and calls them</td></tr>
+<tr><td>MCP server</td><td>A separate process that publishes each tool’s name, input schema and description</td></tr>
+<tr><td>Audio models</td><td>Transcription, sound embeddings, tagging, source separation, chords, beats, pitch and song structure</td></tr>
+</tbody></table></div>
+<div class="info-box"><p><strong>The LLM never receives audio.</strong> Its input is text only: the query, the tool descriptions and the tool results.</p></div>
+</div>
+<div class="nb-cell"><hr><h2 id="path">3. The path of a query</h2>
+<p>For <em>“Find a passage with piano but no drums”</em>, the exchange can look like this. The LLM may choose a different call.</p>
+<pre><code>search_sound(description="piano", exclude_parts=["drums"])</code></pre>
+<div class="step-box"><div class="step-label">Selection</div><p>The application sends the query and the tool definitions to the LLM, which returns a tool call.</p></div>
+<div class="step-box"><div class="step-label">Execution</div><p>The application runs the call on the MCP server.</p></div>
+<div class="step-box"><div class="step-label">Analysis</div><p>The tool compares the description with overlapping 8-second windows and discards those in which drums are detected.</p></div>
+<div class="step-box"><div class="step-label">Answer</div><p>The server returns tracks, times, clips and a confidence label. The interface shows them, and the LLM adds a short statement.</p></div>
+<p>The agent can chain tools, up to 5 steps per query. Confidence labels are heuristics, not calibrated probabilities.</p>
+</div>
+<div class="nb-cell"><hr><h2 id="runtime">4. Runtime environment</h2>
+<p>The demo runs in Google Colab on a T4 GPU, with two Python environments. The audio models require an older release of <code>transformers</code>, so they are installed apart from the interface, and the two processes communicate only through MCP.</p>
+<div class="signal-chain"><span class="node">Notebook: agent, MCP client, Gradio</span><span class="arrow">→</span><span class="node">MCP</span><span class="arrow">→</span><span class="node">/content/audio_env: MCP server, audio models</span></div><p>Songs can be analyzed when a query first needs them, or all in advance as a stored index. Setup times measured on a T4 GPU, which vary between sessions:</p>
+<div class="table-wrap"><table><thead><tr><th>Setup</th><th>10 demo songs</th><th>30 demo songs</th></tr></thead><tbody>
+<tr><td>Without index (default)</td><td>about 20 min</td><td>about 20 min, plus download time</td></tr>
+<tr><td>With index</td><td>about 1 hour</td><td>about 2 h 20 min</td></tr>
+</tbody></table></div>
+<p class="pill-row"><a class="pill-link" href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener">MCP specification</a><a class="pill-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: reason-and-act agents</a></p>
+</div>
+<nav class="chapter-nav"></nav>
+</div></main>
+<footer>
+<p><strong>Ask Your Music: An Introduction to the Model Context Protocol for Audio and Music</strong><br>The Sound Travels</p>
+<p>Page maintained by <strong>Renato Fera P.</strong> · <a class="linkedin-badge" href="https://www.linkedin.com/in/renato-profeta/" target="_blank" rel="noopener">LinkedIn</a> <a class="linkedin-badge" href="https://www.youtube.com/@the-sound-travels" target="_blank" rel="noopener">The Sound Travels on YouTube</a> <a class="linkedin-badge" href="https://www.linkedin.com/company/the-sound-travels/" target="_blank" rel="noopener">The Sound Travels on LinkedIn</a><br>Repository: {{REPO_URL}}</p>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
