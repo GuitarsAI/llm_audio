@@ -43,9 +43,16 @@ OWN_FOLDER = "/content/my_music"   # with "own": the folder with your audio file
 # OVERRIDES = {"My song": {"genre": "MPB"}}   (it is then shown as "corrected in OVERRIDES")
 OVERRIDES = {}
 
+# Sound models: True = download and use it, False = leave it out. Use one, two or all three.
+# After a change: Restart session and run all.
+USE_CLAP2 = True     # lightest, all kinds of sound
+USE_CLAP  = False    # medium weight, music
+USE_MUQ   = False    # heaviest, music and text
+
 BUILD_INDEX = False          # False: skip indexing, songs are analyzed when first asked about
 LYRICS_FROM_VOCALS = False   # True: transcribe the separated voice (slower; may or may not hear words better)
 USE_DRIVE = False            # True keeps your index in Google Drive between sessions
+CACHE_MB = 300               # RAM for saved analyses; the rest is read back from disk when needed (lower it on a small machine)
 
 MUSICBRAINZ = True           # True: song information and cover art from musicbrainz.org (song title, artist and album are sent)
 MUSICBRAINZ_APP = "The Sound Travels"                                  # MusicBrainz asks who is calling...
@@ -55,8 +62,11 @@ VERBOSE = True               # True: our DEBUG messages too. False: INFO and abo
 LOG_HTTP = False             # True: also show every HTTP request and MCP session message (restart the server after changing)
 
 assert SOURCE in ("demo", "own"), 'SOURCE must be "demo" or "own"'
-assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must be a whole number from 1 to 30"</code></pre>
+assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must be a whole number from 1 to 30"
+assert type(CACHE_MB) in (int, float) and CACHE_MB &gt; 0, "CACHE_MB must be a positive number"
+assert USE_CLAP2 or USE_CLAP or USE_MUQ, "Set at least one of USE_CLAP2, USE_CLAP, USE_MUQ to True"</code></pre>
 <div class="table-wrap"><table><thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>USE_CLAP2</code>, <code>USE_CLAP</code>, <code>USE_MUQ</code></td><td><code>True</code>, <code>False</code>, <code>False</code></td><td>Which sound models are downloaded and used (at least one)</td></tr>
 <tr><td><code>SOURCE</code></td><td><code>"demo"</code></td><td><code>"demo"</code> uses the demo songs, <code>"own"</code> uses your recordings</td></tr>
 <tr><td><code>DEMO_SONGS</code></td><td><code>10</code></td><td>Number of demo songs, from 1 to 30. The 10 starter songs are picked first. With 1 song there is nothing to compare</td></tr>
 <tr><td><code>OWN_FOLDER</code></td><td><code>"/content/my_music"</code></td><td>Folder with your recordings, local or in Google Drive</td></tr>
@@ -64,12 +74,14 @@ assert type(DEMO_SONGS) is int and 1 &lt;= DEMO_SONGS &lt;= 30, "DEMO_SONGS must
 <tr><td><code>BUILD_INDEX</code></td><td><code>False</code></td><td>Analyze all songs in advance (section 5)</td></tr>
 <tr><td><code>LYRICS_FROM_VOCALS</code></td><td><code>False</code></td><td>Transcribe the separated vocals instead of the mix. This is slower, and it does not necessarily improve the transcription</td></tr>
 <tr><td><code>USE_DRIVE</code></td><td><code>False</code></td><td>Keep the index in Google Drive between sessions</td></tr>
+<tr><td><code>CACHE_MB</code></td><td><code>300</code></td><td>RAM the server keeps for saved analyses. Older ones are read back from disk when needed. Lower it on a machine with little RAM; raise it to answer collection-wide questions faster</td></tr>
 <tr><td><code>MUSICBRAINZ</code></td><td><code>True</code></td><td>Get song information from MusicBrainz and cover art from the Cover Art Archive. The title, artist and album of a song are used; the audio is not sent. No account or key is needed</td></tr>
 <tr><td><code>MUSICBRAINZ_APP</code></td><td><code>"The Sound Travels"</code></td><td>Name sent with each request, so that MusicBrainz knows who is calling</td></tr>
 <tr><td><code>MUSICBRAINZ_CONTACT</code></td><td><code>"https://guitarsai.github.io/llm_audio/"</code></td><td>Web page or e-mail address sent with the name. Change both if you share a modified copy. If either is empty, MusicBrainz stays off</td></tr>
 <tr><td><code>VERBOSE</code></td><td><code>True</code></td><td>Show the demo's debug messages</td></tr>
 <tr><td><code>LOG_HTTP</code></td><td><code>False</code></td><td>Also show every HTTP request and MCP session message (restart the server after changing)</td></tr>
 </tbody></table></div>
+<p>Each enabled sound model gives its own separate results. Enabling more models means more downloads and more result lists.</p>
 <p>Set the MusicBrainz values before running the notebook: the server reads them when it starts.</p>
 </div>
 <div class="nb-cell"><hr><h2 id="drive">3. Google Drive and uploads</h2>
@@ -132,19 +144,20 @@ log_nb.info("Installed.")</code></pre>
 </ul>
 </div>
 <div class="nb-cell"><hr><h2 id="times">8. Setup times</h2>
-<p>Measured on a Colab T4 GPU. Times vary between sessions, and waiting for you (Drive access or upload) is not counted.</p>
+<p>Measured on a Colab T4 GPU. The times without index are for CLAP2 only and no Google Drive. Times vary between sessions, and waiting for you (Drive access or upload) is not counted.</p>
 <div class="table-wrap"><table><thead><tr><th>Setup</th><th>10 demo songs</th><th>30 demo songs</th></tr></thead><tbody>
-<tr><td>Without index (default)</td><td>about 20 min</td><td>about 20 min, plus download time</td></tr>
+<tr><td>Without index (default)</td><td>about 15 min</td><td>about 15 min, plus download time</td></tr>
 <tr><td>With index</td><td>about 1 hour</td><td>about 2 h 20 min</td></tr>
 </tbody></table></div>
 <div class="table-wrap"><table><thead><tr><th>Stage</th><th>Time</th></tr></thead><tbody>
 <tr><td>Installation (in section 1)</td><td>about 3 min</td></tr>
-<tr><td>Download of the demo songs (section 2)</td><td>about 3 min for 10 songs</td></tr>
-<tr><td>Download and test of the audio models (section 4)</td><td>about 8 min</td></tr>
+<tr><td>Download of the demo songs (section 2)</td><td>about 1 min for 10 songs</td></tr>
+<tr><td>Download and test of the audio models (section 4)</td><td>about 6 min</td></tr>
 <tr><td>Server and LLM start (sections 6 to 8)</td><td>about 5 min</td></tr>
 <tr><td>Index construction (section 5, optional)</td><td>about 4 min per song</td></tr>
 </tbody></table></div>
-<p>For your own recordings: about 20 min, plus about 4 min per song of 3 to 4 minutes if the index is built. The notebook shows the times of your session before the chat interface.</p>
+<p>For your own recordings: about 15 min, plus about 4 min per song of 3 to 4 minutes if the index is built. The notebook shows the times of your session before the chat interface.</p>
+<p>The first sound search also separates the vocals of the songs it searches. That wait is not in these tables.</p>
 <p>With MusicBrainz on, building the index also fetches the information and cover of each song. The times above were measured without this step.</p>
 </div>
 <div class="nb-cell"><p class="pill-row"><a class="pill-link" href="https://colab.research.google.com/github/GuitarsAI/llm_audio/blob/main/notebook/ask_your_music.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a></p></div>

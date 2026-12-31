@@ -10,6 +10,7 @@ Instructions for Claude to build the tutorial, one topic at a time.
 - 33 topics: 5 HTML pages and 28 Colab notebooks, plus `index.html`.
 - Built around `notebook/ask_your_music.ipynb`: an LLM agent that uses MCP tools to search audio beyond metadata such as key or BPM. It can also show song information and cover art from MusicBrainz.
 - The demo notebook works with 1 to 30 demo songs (the 10 starter songs are picked first) or the reader's own recordings. It asks for Google Drive access or an upload at the start, and only when the settings need it.
+- Each model and each audio source gives its own list of results. Scores are never combined (section 10).
 - Language: English. Readers program in Python and may be new to LLMs, MCP and audio models.
 - Everything in the demo notebook is covered by at least one topic.
 
@@ -34,6 +35,7 @@ Instructions for Claude to build the tutorial, one topic at a time.
 
 - Left logo: `assets/img/ask-your-music-logo.png`. Links to the index when it exists.
 - Right logo: `assets/img/the-sound-travels-logo.png`. Links to the YouTube channel.
+- Favicon: `assets/img/ask-your-music-favicon.png`. Used by the chat interface of the demo notebook.
 - The author supplies the full-quality files under these names.
 - No university, institute, AMS Group or supervisor anywhere.
 
@@ -76,7 +78,7 @@ mcp-audio-tutorial/
     └── music/
 ```
 
-File and folder names are lower case with underscores. Exceptions: `README.md`, `.nojekyll` and the two logo files.
+File and folder names are lower case with underscores. Exceptions: `README.md`, `.nojekyll`, the two logo files and the favicon.
 
 ## 6. HTML pages
 
@@ -121,6 +123,7 @@ Notebooks that need the demo tools download only `code/`, not the pages or asset
 - Tool notebooks call tools through the Model Context Protocol, **without the LLM**, and show the call, the returned data and the audio.
 - MusicBrainz data is edited by volunteers, so outputs can change between runs.
 - The agent notebook adds the LLM.
+- Searches that use models show **every list**, named by model and audio source. There is no joint ranking.
 - Comparisons use **more than one song**. Default: *Circle K*, *Let It In* and *Swimming in Turpentine*.
 
 ## 8. Topics
@@ -160,6 +163,9 @@ H = HTML page in `pages/`. N = notebook in `notebook/`.
 | `17_torchcrepe` | N | torchcrepe |
 | `18_minilm` | N | `paraphrase-multilingual-MiniLM-L12-v2` |
 
+- Sound models (topics 09 to 11): CLAP2 is on by default, MuQ-MuLan and CLAP are off. Each one that is on answers on its own, on the full mix and on the separated vocals.
+- Tagger (topic 12): it has its own lists, only for sounds in its labels. It has no duet class.
+
 Each model notebook shows input, output, how the project calls it, which tools depend on it, limits and licence. Verify model IDs against the demo code.
 
 ### Indexing and tools
@@ -179,6 +185,11 @@ Each model notebook shows input, output, how the project calls it, which tools d
 
 `*` = not offered to the LLM. `cancel_job`*, `job_state`* and `clear_cache`* belong to topic 05.
 
+Result lists:
+
+- Topics 20 and 23 to 25 show the separate lists that their tools return (`results` and `by_model`).
+- Topic 25 covers duets: two singers of any gender, together or one after the other.
+
 For every tool: what to ask, parameters, return value, models used, confidence and limits.
 
 ### Agent and application
@@ -186,14 +197,14 @@ For every tool: what to ask, parameters, return value, models used, confidence a
 | File | Type | Must cover |
 |---|---|---|
 | `29_ollama_qwen` | N | Ollama, `qwen3.5:9b`, context length, tool calling |
-| `30_agent` | N | system prompt, choosing and chaining tools, step limit, memory, follow-ups, safeguards, failures, when to use `music_info` |
-| `31_gradio_interface` | H | server start and watchdog, chat window, players, smart playback, buttons, humming, similarity search, stop, restart, log, MusicBrainz cover, information and JSON download |
+| `30_agent` | N | system prompt, choosing and chaining tools, step limit, memory, follow-ups, safeguards, failures, when to use `music_info`, separate lists (the agent stops after showing them and asks which list every time) |
+| `31_gradio_interface` | H | server start and watchdog, chat window, players, smart playback, buttons, humming, similarity search, stop, restart, log, MusicBrainz cover, information and JSON download, the lists of each model, choosing a list, favicon |
 
 ### Reference
 
 | File | Type | Must cover |
 |---|---|---|
-| `32_troubleshooting_limitations` | H | troubleshooting table, "What can go wrong", including MusicBrainz (no match, wrong version, service busy, missing cover) |
+| `32_troubleshooting_limitations` | H | troubleshooting table, "What can go wrong", including MusicBrainz (no match, wrong version, service busy, missing cover); the slower first sound search (vocals are separated); duets where the singers only take turns may be missed |
 | `33_references_licences_credits` | H | references, model licences, MusicBrainz data licences (core data CC0; tags, ratings and annotations CC BY-NC-SA), cover art rights, music credits |
 
 ## 9. index.html
@@ -210,6 +221,10 @@ For every tool: what to ask, parameters, return value, models used, confidence a
 - No invented numbers, timings or screenshots.
 - State what each model or tool gets wrong and what its confidence label means.
 - MusicBrainz facts carry no probability and are attributed to MusicBrainz. They never change a score or a search result. Voices, instruments and mood come only from the audio.
+- **Never combine scores**: not between models, not between full mix and vocals, and not with the tagger, measurements or lyric meaning. No weighting or averaging across them.
+- The full mix and the separated vocals are listed separately. Scores of different lists are not compared.
+- When a request refers to a result in the lists, the assistant asks which list, **every time**, unless the request names it. It never chooses one.
+- A duet is two singers of any gender, singing together or one after the other. Never assume a man and a woman.
 - State every licence, and say clearly when it is non-commercial.
 
 ## 11. Links from the demo notebook
@@ -225,7 +240,7 @@ After a topic exists, add `📖 [Read more](FULL_ADDRESS)` to the matching cell.
 | Models table; 4. Model download | 08 to 18, 29 |
 | Clips and sections | 20, 22 |
 | Lyrics; lyric meaning; lyrics and voices | 21, 25 |
-| Sound search; model ensemble; audio tagging | 23, 24 |
+| Sound search; separate model lists; audio tagging | 23, 24 |
 | Song structure; temporal relations | 22, 26 |
 | Key, tempo and stems; beats; chords | 24, 26 |
 | Mood and similarity | 23 |
@@ -248,5 +263,6 @@ After a topic exists, add `📖 [Read more](FULL_ADDRESS)` to the matching cell.
 - [ ] HTML is readable on a narrow screen.
 - [ ] Notebook runs from a fresh Colab session. If it could not be run, say so.
 - [ ] Code, names and numbers match the demo notebook.
+- [ ] No text describes combined scores or a joint ranking.
 - [ ] External facts are linked to an official source.
 - [ ] `PAGES` in `main.js` matches the file names.
